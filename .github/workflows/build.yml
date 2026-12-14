@@ -1,0 +1,25 @@
+name: Compilar ROM
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descargar GBDK-2020
+        run: |
+          curl -L -o gbdk.tar.gz https://github.com/gbdk-2020/gbdk-2020/releases/latest/download/gbdk-linux64.tar.gz
+          tar xzf gbdk.tar.gz
+
+      - name: Compilar
+        run: gbdk/bin/lcc -Wm-yC -Wm-yn"BLOCKLAND" -o blockland.gbc main.c
+
+      - name: Subir ROM
+        uses: actions/upload-artifact@v4
+        with:
+          name: blockland-rom
+          path: blockland
